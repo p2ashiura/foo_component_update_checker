@@ -13,16 +13,35 @@ foobar2000用コンポーネント。導入済みのサードパーティー製�
 
 ## Status / 現在の状態
 
-v3.0.0. Spider Monkey Panel (SMP) and JSplitter packages are now checked
-too. If a package's `package.json` contains a `"source"` key (the URL of
-its repository, which the package author can add when building it), it is
-checked for updates just like a component, with no registration needed.
-Added in response to a request on the issue tracker.
+v3.1.0. Two changes, both in response to issues on the tracker.
 
-v3.0.0。Spider Monkey Panel(SMP)とJSplitterのパッケージも、更新確認の
-対象になった。パッケージの`package.json`に`"source"`キー(リポジトリのURL。
-パッケージの作者がビルド時に追加できる)があれば、コンポーネントと同じように、
-登録不要で更新を確認できる。Issuesでの要望を受けての対応。
+- **Components can now be excluded from update checks.** In **Manage
+  Sources...**, select a component and click **Exclude from Checks** — it
+  is then skipped by both manual and automatic checks, even if it is listed
+  in the shared registry. This is useful when several forks share one DLL
+  name and the shared registry points at a different one than you use. To
+  check it again, remove the entry from the **Registered** list.
+- **foobar2000 1.x no longer loads the component.** Earlier versions were
+  built for an API level that foobar2000 1.5/1.6 accept, although the
+  component needs foobar2000 v2.0 or later, so it crashed at startup there.
+  It is now built for foobar2000 v2.0, and foobar2000 1.x shows its usual
+  "built with a newer version of the foobar2000 SDK" warning instead of
+  loading it. The foobar2000 SDK was also updated to the latest release.
+
+v3.1.0。どちらもIssuesでの指摘を受けての対応。
+
+- **コンポーネントを更新確認の対象から除外できるようになった。**
+  **Manage Sources...**でコンポーネントを選び、**Exclude from Checks**を
+  クリックすると、手動確認・自動確認のどちらでも確認されなくなる(共有DBに
+  載っているコンポーネントも同様)。同じDLL名を使うforkが複数あり、共有DBが
+  自分の使っているものと別のforkを指している場合などに使う。再び確認したい
+  ときは、**Registered**一覧から該当のエントリを削除する。
+- **foobar2000 1.xでは読み込まれなくなった。** 以前のバージョンは、
+  foobar2000 1.5/1.6が受け入れるAPIレベルでビルドされていたが、実際には
+  foobar2000 v2.0以降が必要なため、1.xでは起動時にクラッシュしていた。
+  今後はfoobar2000 v2.0向けにビルドされ、1.xでは「newer version of the
+  foobar2000 SDKでビルドされている」という標準の警告が表示されて読み込まれない。
+  あわせて、foobar2000 SDKを最新版に更新した。
 
 ## Features / 機能
 
@@ -63,6 +82,12 @@ v3.0.0。Spider Monkey Panel(SMP)とJSplitterのパッケージも、更新確�
   days). By default only pops up when an update is found; this can be
   changed in Preferences to also show communication errors, or to always
   show a result regardless
+- Components can be excluded from update checks with **Exclude from
+  Checks** in **Manage Sources...** (for example, when several forks share
+  one DLL name and the shared registry points at a different one than you
+  use). Excluded components are skipped by manual and automatic checks and
+  are shown as "(excluded from update checks)" in the Registered list;
+  removing the entry checks them again
 - Users can propose additions to the shared registry via a
   **Suggest for Shared Registry...** button, which opens a pre-filled pull
   request flow on GitHub — no account setup or API token needed
@@ -104,6 +129,11 @@ v3.0.0。Spider Monkey Panel(SMP)とJSplitterのパッケージも、更新確�
 - 起動時の自動確認(約20秒遅延実行、間隔は1〜30日で設定可能)。既定では
   更新が見つかったときだけポップアップするが、Preferencesで通信エラーも
   表示する設定や、常に結果を表示する設定に変更できる
+- **Exclude from Checks**(**Manage Sources...**内)で、コンポーネントを
+  更新確認の対象から外せる(例: 同じDLL名のforkが複数あり、共有DBが自分の
+  使っているものと別のforkを指している場合)。除外したコンポーネントは手動確認・
+  自動確認のどちらでも確認されず、Registered一覧には「(excluded from update
+  checks)」と表示される。エントリを削除すると、再び確認される
 - **Suggest for Shared Registry...**ボタンから、共有DBへの追加をユーザー自身が
   提案できる(GitHub上でPull Requestの下書きが自動的に開かれる。アカウント
   設定やAPIトークンは不要)
@@ -123,6 +153,14 @@ v3.0.0。Spider Monkey Panel(SMP)とJSplitterのパッケージも、更新確�
 - Sending library contents, playback history, or playlists anywhere
 - Component identity is based on DLL name (not GUID); the foobar2000 SDK's
   `componentversion` interface does not expose a reliable per-component GUID
+- Components that share a DLL name (such as several forks of the same
+  component) can't be told apart, so the shared registry checks only the
+  first entry listed for a DLL name. To check a specific fork, register it
+  in **Manage Sources...**; to stop checking one, use **Exclude from Checks**
+- Components distributed only through the foobar2000.org Components page are
+  not covered, since that site is not a supported source; foobar2000's
+  built-in **Help → Check for components** should be the better tool for
+  those
 - Site-specific page parsers (currently marc2k3.github.io and
   foobar.hyv.fi) are inherently fragile — if either site's page structure
   changes, checking fails with an explicit error rather than a wrong
@@ -137,6 +175,12 @@ v3.0.0。Spider Monkey Panel(SMP)とJSplitterのパッケージも、更新確�
 - コンポーネントの識別はDLL名ベース(GUIDではない)。foobar2000 SDKの
   `componentversion`インターフェースからは、信頼できるコンポーネント単位の
   GUIDが取得できないため
+- 同じDLL名を使うコンポーネント(同一コンポーネントの複数のforkなど)は区別できないため、
+  共有DBで確認されるのは、同DLL名で先に並んでいる1件のみ。特定のforkを確認したい場合は
+  **Manage Sources...**で登録する。確認したくない場合は**Exclude from Checks**を使う
+- foobar2000.orgのComponentsページでのみ配布されているコンポーネントは対象外。
+  このサイトは対応サイトではないため。そちらは、foobar2000本体の
+  **Help → Check for components**の方が適していると思われる
 - サイト固有のページパーサー(現状marc2k3.github.ioとfoobar.hyv.fi)は
   構造上壊れやすい—対象サイトのページ構造が変わった場合、誤った結果を
   返すのではなく明示的なエラーとして確認失敗を表示する。一方SourceForge
@@ -216,7 +260,9 @@ surprises.
 
 ## Requirements / 動作環境
 
-- foobar2000 v2.x, 32-bit or 64-bit
+- foobar2000 v2.0 or later, 32-bit or 64-bit (foobar2000 1.x is not
+  supported; it shows an incompatibility warning and does not load the
+  component)
 - Windows 10/11
 
 ## Building / ビルド方法
@@ -224,10 +270,16 @@ surprises.
 **English**
 
 1. Clone this repository.
-2. Place the `SDK-2025-03-07` (foobar2000 SDK + Columns UI SDK + pfc/shared)
-   and `WTL10_01_Release` folders alongside `foo_component_update_checker.vcxproj`.
-   These are not committed to this repository — obtain them separately.
-3. Open `foo_component_update_checker.slnx` in Visual Studio 2022 and build
+2. Place the `SDK-2026-10-01` (the official foobar2000 SDK, with the Columns
+   UI SDK's `columns_ui-sdk` folder added next to `foobar2000`, `pfc` and
+   `libPPUI`) and `WTL10_01_Release` folders alongside
+   `foo_component_update_checker.vcxproj`. These are not committed to this
+   repository — obtain them separately. The official SDK's projects (`pfc`,
+   `foobar2000_SDK`, `foobar2000_component_client`, `shared`) specify the
+   Visual Studio 2022 toolset (`v143`), while this project uses `v145`;
+   change their `PlatformToolset` to `v145` before building.
+3. Open `foo_component_update_checker.slnx` in Visual Studio 2026 (the
+   `v145` toolset) and build
    the `Release|x64` configuration (or `Debug|x64` for development).
    `Release|Win32` / `Debug|Win32` are also supported, for building a
    32-bit version of the component.
@@ -243,10 +295,15 @@ GitHub API responses.
 **日本語**
 
 1. このリポジトリをclone
-2. `SDK-2025-03-07`(foobar2000 SDK / Columns UI SDK / pfc / shared)と
+2. `SDK-2026-10-01`(foobar2000公式SDK。`foobar2000`・`pfc`・`libPPUI`と同じ階層に
+   Columns UI SDKの`columns_ui-sdk`フォルダを追加したもの)と
    `WTL10_01_Release`フォルダを`foo_component_update_checker.vcxproj`と同じ階層に配置する。
    これらはリポジトリにはコミットしていないため、別途入手すること。
-3. Visual Studio 2022で`foo_component_update_checker.slnx`を開き、
+   公式SDKのプロジェクト(`pfc`・`foobar2000_SDK`・`foobar2000_component_client`・
+   `shared`)はVisual Studio 2022のツールセット(`v143`)を指定しているのに対し、
+   このプロジェクトは`v145`を使うため、ビルド前に`PlatformToolset`を
+   `v145`に書き換えること。
+3. Visual Studio 2026(`v145`ツールセット)で`foo_component_update_checker.slnx`を開き、
    `Release|x64`構成でビルドする(開発時は`Debug|x64`)。
    32bit版をビルドする場合は`Release|Win32`/`Debug|Win32`にも対応している。
 
@@ -273,9 +330,13 @@ GitHub APIのレスポンス解析には[nlohmann/json](https://github.com/nlohm
    - `https://marc2k3.github.io/component/xxx/`
    - `https://sourceforge.net/projects/<project>/files/<folder>/`
    - `https://foobar.hyv.fi/?view=<component>`
-4. Adjust **Automatically check for updates**, **Check interval (days)**,
+4. For a component you don't want checked (for example, when the shared
+   registry points at a different fork than the one you use), select it in
+   **Manage Sources...** and click **Exclude from Checks**. To check it
+   again, remove the entry from the **Registered** list.
+5. Adjust **Automatically check for updates**, **Check interval (days)**,
    and the notification level as needed.
-5. Curious what's already in the shared registry? Click **Open
+6. Curious what's already in the shared registry? Click **Open
    Known-Component Registry...** to browse it on GitHub.
 
 **日本語**
@@ -292,9 +353,13 @@ GitHub APIのレスポンス解析には[nlohmann/json](https://github.com/nlohm
    - `https://marc2k3.github.io/component/xxx/`
    - `https://sourceforge.net/projects/<project>/files/<folder>/`
    - `https://foobar.hyv.fi/?view=<component>`
-4. 必要に応じて**Automatically check for updates**・**Check interval
+4. 確認したくないコンポーネント(例: 共有DBが自分の使っているものと別の
+   forkを指している場合)は、**Manage Sources...**で選んで**Exclude from
+   Checks**をクリックする。再び確認したいときは、**Registered**一覧から
+   該当のエントリを削除する
+5. 必要に応じて**Automatically check for updates**・**Check interval
    (days)**・通知レベルを調整する
-5. 共有DBに何が登録されているか気になったら、**Open Known-Component
+6. 共有DBに何が登録されているか気になったら、**Open Known-Component
    Registry...**をクリックしてGitHub上でブラウズできる
 
 ## Docs / 関連文書

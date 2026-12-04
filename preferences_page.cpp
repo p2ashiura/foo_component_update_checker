@@ -1,5 +1,5 @@
-﻿#include "SDK-2025-03-07/foobar2000/SDK/foobar2000.h"
-#include "SDK-2025-03-07/foobar2000/SDK/coreDarkMode.h"
+﻿#include "foobar2000/SDK/foobar2000.h"
+#include "foobar2000/SDK/coreDarkMode.h"
 #include "automatic_check.h"
 #include "repository_mapping_ui.h"
 #include "update_check.h"

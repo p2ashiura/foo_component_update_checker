@@ -1,5 +1,5 @@
-﻿#include "SDK-2025-03-07/foobar2000/SDK/foobar2000.h"
-#include "SDK-2025-03-07/foobar2000/SDK/coreDarkMode.h"
+﻿#include "foobar2000/SDK/foobar2000.h"
+#include "foobar2000/SDK/coreDarkMode.h"
 #include "repository_mapping.h"
 #include "repository_mapping_ui.h"
 #include "remote_registry.h"
@@ -46,6 +46,7 @@ const int IDC_RM_SAVE_BTN = 2004;
 const int IDC_RM_LIST = 2005;
 const int IDC_RM_REMOVE_BTN = 2006;
 const int IDC_RM_SUGGEST_BTN = 2007;
+const int IDC_RM_EXCLUDE_BTN = 2008;
 
 // DS_SHELLFONTの自動フォント解決に頼らず、Windowsのダイアログ標準フォント
 // (メッセージボックス等と同じ、通常Segoe UI 9pt相当)を自前で作成して使う。
@@ -116,7 +117,10 @@ void RefreshEntryListBox(HWND hDlg) {
     auto entries = loadRepositoryMapping();
     for (auto const& e : entries) {
         pfc::string8 line;
-        if (e.source == "marc2k3" || e.source == "sourceforge" || e.source == "hyv") {
+        if (e.source == "excluded") {
+            // 取得元を持たない「更新確認の対象外」エントリ。
+            line << e.dllName.c_str() << "  ->  (excluded from update checks)";
+        } else if (e.source == "marc2k3" || e.source == "sourceforge" || e.source == "hyv") {
             // urlモデル: owner/repoが空なので、代わりに登録ページURLを表示する。
             line << e.dllName.c_str() << "  ->  " << e.url.c_str();
         } else {
@@ -212,6 +216,16 @@ LRESULT CALLBACK RepositoryMappingDialogProc(HWND hDlg, UINT msg, WPARAM wp, LPA
         CreateWindowEx(0, _T("BUTTON"), _T("Suggest for Shared Registry..."),
             WS_CHILD | WS_VISIBLE,
             FIELD_X + BTN_W + 8, y, SUGGEST_BTN_W, editH, hDlg, (HMENU)(INT_PTR)IDC_RM_SUGGEST_BTN,
+            NULL, NULL);
+
+        y += rowH + 4;
+
+        // ---- Exclude from Checks ----
+        // 選択中のコンポーネントを更新確認の対象から外す(URLは不要)。
+        // 同名DLLのforksを取り違えて通知される場合などに使う。
+        CreateWindowEx(0, _T("BUTTON"), _T("Exclude from Checks"),
+            WS_CHILD | WS_VISIBLE,
+            FIELD_X, y, 180, editH, hDlg, (HMENU)(INT_PTR)IDC_RM_EXCLUDE_BTN,
             NULL, NULL);
 
         y += rowH + 10;
@@ -334,6 +348,38 @@ LRESULT CALLBACK RepositoryMappingDialogProc(HWND hDlg, UINT msg, WPARAM wp, LPA
             entry.owner = owner;
             entry.repo = repo;
             entry.url = url;
+            upsertRepositoryMappingEntry(entry);
+
+            RefreshEntryListBox(hDlg);
+            return TRUE;
+        }
+
+        if (LOWORD(wp) == IDC_RM_EXCLUDE_BTN) {
+            HWND componentCombo = GetDlgItem(hDlg, IDC_RM_COMPONENT_COMBO);
+            int sel = (int)SendMessage(componentCombo, CB_GETCURSEL, 0, 0);
+            if (sel == CB_ERR) {
+                MessageBox(hDlg, _T("Please select a component."), _T("Manage Component Sources"), MB_OK | MB_ICONWARNING);
+                return TRUE;
+            }
+
+            char dllNameBuf[256] = {};
+            SendMessageA(componentCombo, CB_GETLBTEXT, sel, (LPARAM)dllNameBuf);
+
+            // すでに取得元を登録済みの場合、除外するとその登録が置き換わって
+            // しまう(1つのDLLにつきローカル登録は1つだけ)ので、確認を求める。
+            RepositoryMappingEntry existing;
+            if (findRepositoryMapping(loadRepositoryMapping(), dllNameBuf, existing) && existing.source != "excluded") {
+                int answer = MessageBox(hDlg,
+                    _T("This component already has a registered source.\n")
+                    _T("Excluding it will replace that registration.\n\n")
+                    _T("Continue?"),
+                    _T("Manage Component Sources"), MB_YESNO | MB_ICONQUESTION);
+                if (answer != IDYES) return TRUE;
+            }
+
+            RepositoryMappingEntry entry;
+            entry.dllName = dllNameBuf;
+            entry.source = "excluded";
             upsertRepositoryMappingEntry(entry);
 
             RefreshEntryListBox(hDlg);

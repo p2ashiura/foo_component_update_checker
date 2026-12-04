@@ -1493,3 +1493,71 @@ Issue投稿者が添付してくれたスクリーンショットで、JSplitter
 
 - v3.0.0としてコミット・プッシュ
 - リリース後、Issueにコメントして閉じる
+
+---
+
+## 2026-12-04 SDK更新・Issues2件への対応・除外機能(v3.1.0)
+
+### きっかけ
+
+GitHubのIssuesに2件届いていた。あわせてfoobar2000 SDKが`SDK-2026-10-01`に更新されていたので、先にSDKの更新から行った。
+
+1. foobar2000 v1.6.xにも導入でき、他のコンポーネントのように互換性の警告を出して拒否されず、そのままクラッシュする(`initquit::on_init`でBug check。v1.6.17の32bit版)
+2. Waveform Minibar (Mod)について、使っているのは元のものなのにforkの更新が表示される。また、Random Pools・Quick Tagger・Playback Statisticsなど公式ページにあるコンポーネントが一覧に出ない
+
+### SDK更新(SDK-2025-03-07 → SDK-2026-10-01)
+
+新SDKを`_shared_sdk`に配置し、リポジトリ直下に新しいジャンクション(`mklink /J`)を追加した。旧SDKの実体は残し、新旧を共存させる(Album Train側に影響させないため)。フォルダ名は`.vcxproj`(インクルードパス・ライブラリパスの8箇所)と`.slnx`(10箇所)、`.gitignore`、READMEに直書きされていたため、ジャンクションの指し先を変えるだけでは済まず、名前ごと置換した。
+
+#### つまずいた点
+
+1. **`columns_ui-sdk`が公式SDKに含まれていない**: 旧SDKでは別途フォルダを追加していたため、新SDKには無く、「プロジェクトファイルが読み込めない」エラーになった。旧SDKからコピーして解決
+2. **ソース10ファイルの`#include`にSDKのフォルダ名が直書きされていた**(`#include "SDK-2025-03-07/foobar2000/SDK/foobar2000.h"`など、14行)。ビルドパスだけ新SDKに切り替えると、ヘッダーだけ旧SDKから読まれ、新旧のpfcが混ざって「再定義」エラーが大量に出た(8つの`.cpp`でそれぞれ発生)。`#include "foobar2000/SDK/foobar2000.h"`の形(インクルードパスに既にSDKフォルダが入っている)に直したので、次回以降のSDK更新でソースは触らなくてよい
+3. **新SDKのプロジェクトはツールセットが`v143`(VS2022)**: こちらの環境は`v145`。旧SDKは以前に`v145`へ直してあった。VSの「ソリューションの再ターゲット」は「アップグレードは検出されませんでした」と表示するだけで何もしなかったので、以下4プロジェクトの`PlatformToolset`を直接`v145`に書き換えた(`pfc`20箇所、`foobar2000_SDK`・`shared`・`foobar2000_component_client`各9箇所)。SDKはgit管理外なので、次回SDKを更新するときも同じ書き換えが必要
+
+4構成(Debug/Release × x64/Win32)すべてでビルドが通り、実機でも、DLLの導入・fb2k-componentパッケージとしての導入のどちらでも問題なく動作した。
+
+### Issue 1(v1.6.xでクラッシュ)の原因と解決
+
+原因はSDKのターゲットAPIレベルだった。
+
+- 旧SDK(2025-03-07)の`foobar2000-versions.h`は、既定で`FOOBAR2000_TARGET_VERSION 80`(1.5/1.6対応)だった。新SDK(2026-10-01)は既定が`81`(2.0)で、80はコメントアウトされている(「80より前はサポートしない」と明記)
+- v3.0.0はtarget 80を名乗ったまま、`fb2k::inCpuWorkerThread`(`threadPool.h`に`since 2.0`とある)や`coreDarkMode`、`preferences_page_v4`といった2.0以降専用の機能を使っていた。v1.6系のコアにはこれらが無く、`initquit::on_init`で`fb2k::inCpuWorkerThread`を呼ぶところでBug checkになった
+- 新SDKでビルドするとAPIレベル81を名乗る。v1.6系に入れるとクラッシュせず「Wrong version number; this component appears to have been built with a newer version of the foobar2000 SDK, ...」という警告で読み込みが拒否されることを実機で確認した。コード側での追加対応は不要
+- target 80から81へ変わると、`cfg_var`の保存方式が変わって設定が引き継がれない可能性を心配したが、更新間隔・Manage Sourcesの登録とも、v3.0.0から新DLLへ差し替えた後に残ることを確認した
+
+**教訓**: SDKを更新したときは、`foobar2000-versions.h`の`FOOBAR2000_TARGET_VERSION`の既定値が変わっていないかを見る。自分が使うAPIの「since」より低いtargetのままにしない。
+
+### Issue 2(Waveform Minibar (Mod)・一覧に無いコンポーネント)の調査と方針
+
+- レジストリの`foo_wave_minibar_mod`はPav-Osmolskiのpatched fork 1件のみ。同名DLLは先勝ちで、コンポーネント側にforkの判別手段が無いという既知の制約(2026-08-24に明文化済み)。元のものはfoobar2000.org上で、未対応サイトなのでManage Sourcesでも登録できない。したがって「URLを個別指定してもらう」という回答はこのケースでは使えない
+- 「一覧に無い」のは、Random Pools・Quick Tagger・Playback Statisticsがいずれもfoobar2000.org公式のコンポーネントで、レジストリは「対応6サイト上に確認先があるもの」のカタログだから。バグではなく仕様(本体のComponent Repositoryと連携しないという既知の制約にも関連)
+- 対応案は3つ検討した: ①回答のみ、②Manage Sourcesに「このコンポーネントはチェックしない」(除外)を追加、③foobar2000.orgを新しいソースとして対応。①と②を採用し、③は見送り(HTML解析が必要でサイト構造の変更に弱く、規模も大きいため。今はやらないが、将来の選択肢として残す)
+
+### 実装: Exclude from Checks
+
+別のリストを持たず、既存のローカル登録の一種(`source = "excluded"`)として扱った。ローカル登録は元々Remote Registryより優先されるので、除外も自然にレジストリに勝てる。ローカル登録は1つのDLLにつき1つだけ(upsert)なので、別の取得元の登録と除外が同時に存在することはない。保存・削除・一覧表示の仕組みをそのまま使える。
+
+- `repository_mapping.h`: `source`に`"excluded"`を追加したことをコメントで説明
+- `repository_mapping.cpp`: `isValidEntry`で、`"excluded"`は`dllName`だけで有効とする(これが無いと、保存直後の再読み込みで捨てられる。過去にurlモデルのsourceを追加したときと同じ種類の落とし穴を、今回は先に塞いだ)
+- `update_check.cpp`: ローカル登録が`"excluded"`なら、Remote Registryも参照せず結果にも出さず静かにスキップ
+- `repository_mapping_ui.cpp`: Manage Sourcesに**Exclude from Checks**ボタンを追加。既に取得元を登録済みのコンポーネントを除外すると登録が置き換わるため、確認メッセージを出す。Registered一覧には`foo_xxx  ->  (excluded from update checks)`と表示する
+
+制約として、**パッケージ(SMP/JSplitter)は除外できない**(Manage Sourcesの選択肢が導入済みのDLLだけで、パッケージはローカル登録を参照しないため)。今回のIssueはDLLの話なのでこのままとする。また、v3.0.0に戻すと`"excluded"`を知らないため読み込み時に捨てられ、除外設定が消える(通常の運用では問題なし)。
+
+動作確認: ビルド、Manage Sourcesのボタン表示(ダークモード含む)、除外したコンポーネントが結果ウィンドウから消えること、除外の解除で再び表示されること、foobar2000再起動後も除外が残ること、すべて実機で確認した。
+
+### Issuesへの返信
+
+ラベルは、Issue 1が`bug`、Issue 2が`enhancement`と`question`。Issue 2を`bug`にしない理由は、DLL名だけで判定する仕様がREADMEにも書いてあり、不具合ではなく既知の制約への要望だから。返信は英語で、Issue 1は上記の原因と修正(v3.1.0で反映)、Issue 2はDLL名識別の制約・対応サイトの範囲・除外機能の予告を説明する内容。
+
+### バージョン番号
+
+機能追加(除外)と互換性の修正を含む後方互換の変更なので、SemVer通りマイナーバージョンのv3.1.0とした。`dllmain.cpp`、User-Agent文字列(`update_check.cpp`6箇所、`remote_registry.cpp`1箇所)、READMEを更新した。READMEは、Status・Features・対象外・動作環境(foobar2000 v2.0以降を明記)・ビルド手順(`columns_ui-sdk`の追加とツールセットについて)・Usageを更新している。
+
+### 次にやること
+
+- v3.1.0としてコミット・プッシュ・リリース(fb2k-componentの作成)
+- リリース後、Issues2件を閉じる(Issue 1はv3.1.0で修正済み、Issue 2は除外機能をリリースしたところで閉じると伝えてある)
+- Album Train側のSDK移行は別チャットで対応する(このチャットでは扱わない)
+- foobar2000.orgをソースとして対応する案は今はやらない(必要になったら再検討)

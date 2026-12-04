@@ -1,4 +1,4 @@
-﻿#include "SDK-2025-03-07/foobar2000/SDK/foobar2000.h"
+﻿#include "foobar2000/SDK/foobar2000.h"
 #include "third_party/nlohmann/json.hpp"
 #include "repository_mapping.h"
 
@@ -41,6 +41,9 @@ std::string normalizeDllName(std::string s) {
 // 必須フィールドが欠けているものは読み込まずに捨てる。
 bool isValidEntry(RepositoryMappingEntry const& entry) {
     if (entry.dllName.empty()) return false;
+
+    // "excluded"(更新確認の対象外)は取得元を持たないため、dllNameだけで有効とする。
+    if (entry.source == "excluded") return true;
 
     if (entry.source == "marc2k3" || entry.source == "sourceforge" || entry.source == "hyv") {
         return !entry.url.empty();

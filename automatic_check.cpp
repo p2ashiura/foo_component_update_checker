@@ -1,4 +1,4 @@
-﻿#include "SDK-2025-03-07/foobar2000/SDK/foobar2000.h"
+﻿#include "foobar2000/SDK/foobar2000.h"
 #include "update_check.h"
 #include "automatic_check.h"
 #include "result_window.h"

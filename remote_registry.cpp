@@ -1,4 +1,4 @@
-﻿#include "SDK-2025-03-07/foobar2000/SDK/foobar2000.h"
+﻿#include "foobar2000/SDK/foobar2000.h"
 #include "third_party/nlohmann/json.hpp"
 #include "remote_registry.h"
 
@@ -75,7 +75,7 @@ void tryRefreshCache(abort_callback& abort, RemoteRegistryFetchStatus* outStatus
     try {
         http_client::ptr client = http_client::get();
         http_request::ptr request = client->create_request("GET");
-        request->add_header("User-Agent", "foo_component_update_checker/3.0.0");
+        request->add_header("User-Agent", "foo_component_update_checker/3.1.0");
 
         file::ptr response = request->run(k_remoteRegistryUrl.c_str(), abort);
 

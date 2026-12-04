@@ -1,4 +1,4 @@
-﻿#include "SDK-2025-03-07/foobar2000/SDK/foobar2000.h"
+﻿#include "foobar2000/SDK/foobar2000.h"
 #include "third_party/nlohmann/json.hpp"
 #include "repository_mapping.h"
 #include "remote_registry.h"
@@ -231,7 +231,7 @@ bool FetchGitHubLatestRelease(
 
         http_client::ptr client = http_client::get();
         http_request::ptr request = client->create_request("GET");
-        request->add_header("User-Agent", "foo_component_update_checker/3.0.0");
+        request->add_header("User-Agent", "foo_component_update_checker/3.1.0");
         request->add_header("Accept", "application/vnd.github+json");
 
         file::ptr response = request->run(url, abort);
@@ -265,7 +265,7 @@ bool FetchGitLabLatestRelease(
 
         http_client::ptr client = http_client::get();
         http_request::ptr request = client->create_request("GET");
-        request->add_header("User-Agent", "foo_component_update_checker/3.0.0");
+        request->add_header("User-Agent", "foo_component_update_checker/3.1.0");
 
         file::ptr response = request->run(url, abort);
         response->read_string_raw(body, abort);
@@ -304,7 +304,7 @@ bool FetchCodebergLatestRelease(
 
         http_client::ptr client = http_client::get();
         http_request::ptr request = client->create_request("GET");
-        request->add_header("User-Agent", "foo_component_update_checker/3.0.0");
+        request->add_header("User-Agent", "foo_component_update_checker/3.1.0");
 
         file::ptr response = request->run(url, abort);
         response->read_string_raw(body, abort);
@@ -340,7 +340,7 @@ bool FetchMarc2k3LatestRelease(
     try {
         http_client::ptr client = http_client::get();
         http_request::ptr request = client->create_request("GET");
-        request->add_header("User-Agent", "foo_component_update_checker/3.0.0");
+        request->add_header("User-Agent", "foo_component_update_checker/3.1.0");
 
         file::ptr response = request->run(pfc::string8(pageUrl.c_str()), abort);
         response->read_string_raw(body, abort);
@@ -421,7 +421,7 @@ bool FetchSourceForgeLatestRelease(
     try {
         http_client::ptr client = http_client::get();
         http_request::ptr request = client->create_request("GET");
-        request->add_header("User-Agent", "foo_component_update_checker/3.0.0");
+        request->add_header("User-Agent", "foo_component_update_checker/3.1.0");
 
         file::ptr response = request->run(pfc::string8(rssUrl.c_str()), abort);
         response->read_string_raw(body, abort);
@@ -478,7 +478,7 @@ bool FetchHyvLatestRelease(
     try {
         http_client::ptr client = http_client::get();
         http_request::ptr request = client->create_request("GET");
-        request->add_header("User-Agent", "foo_component_update_checker/3.0.0");
+        request->add_header("User-Agent", "foo_component_update_checker/3.1.0");
 
         file::ptr response = request->run(pfc::string8(pageUrl.c_str()), abort);
         response->read_string_raw(body, abort);
@@ -658,6 +658,10 @@ std::vector<CheckResult> RunUpdateCheck(
         } else {
             // 1. ユーザーが明示的に登録した内容を最優先する
             found = findRepositoryMapping(mappingEntries, comp.fileName, mapping);
+
+            // 「このコンポーネントは確認しない」と明示されている場合は、Remote Registryも
+            // 参照せず、結果にも出さず静かにスキップする(ユーザー登録が最優先)。
+            if (found && mapping.source == "excluded") continue;
 
             // 2. ユーザー登録が無ければ、Remote Registry(known_components.json)を参照する
             if (!found) {

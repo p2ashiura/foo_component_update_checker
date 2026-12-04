@@ -90,13 +90,13 @@
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)\WTL10_01_Release\Include;$(ProjectDir);$(ProjectDir)\SDK-2025-03-07;$(ProjectDir)\SDK-2025-03-07\foobar2000;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\WTL10_01_Release\Include;$(ProjectDir);$(ProjectDir)\SDK-2026-10-01;$(ProjectDir)\SDK-2026-10-01\foobar2000;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalDependencies>foobar2000_SDK.lib;pfc.lib;shared.lib;foobar2000_component_client.lib;columns_ui_sdk.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(SolutionDir)$(Configuration);$(ProjectDir)SDK-2025-03-07\foobar2000\foobar2000_component_client\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)$(Configuration);$(ProjectDir)SDK-2026-10-01\foobar2000\foobar2000_component_client\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
     </Link>
   </ItemDefinitionGroup>
@@ -109,12 +109,12 @@
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)\WTL10_01_Release\Include;$(ProjectDir);$(ProjectDir)\SDK-2025-03-07;$(ProjectDir)\SDK-2025-03-07\foobar2000;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\WTL10_01_Release\Include;$(ProjectDir);$(ProjectDir)\SDK-2026-10-01;$(ProjectDir)\SDK-2026-10-01\foobar2000;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)$(Configuration);$(ProjectDir)SDK-2025-03-07\foobar2000\foobar2000_component_client\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)$(Configuration);$(ProjectDir)SDK-2026-10-01\foobar2000\foobar2000_component_client\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>foobar2000_SDK.lib;pfc.lib;shared.lib;foobar2000_component_client.lib;columns_ui_sdk.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
     </Link>
@@ -126,13 +126,13 @@
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)\WTL10_01_Release\Include;$(ProjectDir);$(ProjectDir)\SDK-2025-03-07;$(ProjectDir)\SDK-2025-03-07\foobar2000;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\WTL10_01_Release\Include;$(ProjectDir);$(ProjectDir)\SDK-2026-10-01;$(ProjectDir)\SDK-2026-10-01\foobar2000;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalDependencies>foobar2000_SDK.lib;pfc.lib;shared.lib;foobar2000_component_client.lib;columns_ui_sdk.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(SolutionDir)x64\$(Configuration);$(ProjectDir)SDK-2025-03-07\foobar2000\foobar2000_component_client\x64\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)x64\$(Configuration);$(ProjectDir)SDK-2026-10-01\foobar2000\foobar2000_component_client\x64\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
     </Link>
   </ItemDefinitionGroup>
@@ -145,12 +145,12 @@
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)\WTL10_01_Release\Include;$(ProjectDir);$(ProjectDir)\SDK-2025-03-07;$(ProjectDir)\SDK-2025-03-07\foobar2000;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\WTL10_01_Release\Include;$(ProjectDir);$(ProjectDir)\SDK-2026-10-01;$(ProjectDir)\SDK-2026-10-01\foobar2000;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)x64\$(Configuration);$(ProjectDir)SDK-2025-03-07\foobar2000\foobar2000_component_client\x64\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)x64\$(Configuration);$(ProjectDir)SDK-2026-10-01\foobar2000\foobar2000_component_client\x64\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>foobar2000_SDK.lib;pfc.lib;shared.lib;foobar2000_component_client.lib;columns_ui_sdk.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
     </Link>
